@@ -1,0 +1,20 @@
+# Good example: passes all checks
+FROM ubuntu:22.04 AS builder
+
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends \
+    gcc \
+    make && \
+    rm -rf /var/lib/apt/lists/*
+
+COPY src/ /build/src/
+WORKDIR /build
+RUN make
+
+FROM alpine:3.19
+RUN apk add --no-cache libstdc++
+COPY --from=builder /build/bin/app /usr/local/bin/app
+RUN adduser -D appuser
+USER appuser
+EXPOSE 8080
+ENTRYPOINT ["/usr/local/bin/app"]

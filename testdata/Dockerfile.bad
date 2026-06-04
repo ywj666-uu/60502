@@ -1,0 +1,28 @@
+# Bad example: triggers all rules
+FROM ubuntu
+# DS001: no version tag
+
+# DS004: no --no-install-recommends, no cleanup
+# DS003: vim, net-tools are unnecessary
+RUN apt-get update && \
+    apt-get install -y \
+    python3 \
+    vim \
+    net-tools
+
+# DS003 + DS004: yum without cleanup
+RUN yum install -y \
+    java-11-openjdk \
+    telnet \
+    strace
+
+# DS005: copying entire context
+COPY . /app
+
+# DS006: ADD remote URL
+ADD https://example.com/setup.sh /tmp/setup.sh
+
+RUN chmod +x /tmp/setup.sh && /tmp/setup.sh
+WORKDIR /app
+CMD ["python3", "app.py"]
+# DS002: no USER instruction → runs as root
